@@ -26,31 +26,17 @@ The extension hosts the MCP server directly inside the VS Code process — no se
 
 ## Installation
 
-This extension is not yet published to the VS Code Marketplace. Install it manually from the `.vsix` file.
+### VS Code Marketplace
 
-### 1. Download the `.vsix`
+Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=speakeasy.debugger-mcp), or search for **"Debugger MCP"** in the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`).
 
-Download `vscode-debugger-mcp-0.2.0.vsix` from this repository (it's in the repo root).
-
-### 2. Install in VS Code
-
-**Option A — Command line:**
+Or from the command line:
 
 ```bash
-code --install-extension vscode-debugger-mcp-0.2.0.vsix
+code --install-extension speakeasy.debugger-mcp
 ```
 
-**Option B — VS Code UI:**
-
-1. Open VS Code
-2. Go to the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`)
-3. Click the `...` menu at the top of the Extensions sidebar
-4. Select **Install from VSIX...**
-5. Browse to the downloaded `.vsix` file
-
-### 3. Reload VS Code
-
-After installation, reload the window (`Ctrl+Shift+P` / `Cmd+Shift+P` → **Developer: Reload Window**). The extension activates automatically on startup and the MCP server begins listening.
+The extension activates automatically on startup — no manual setup required. It starts the MCP server and auto-configures Claude Code.
 
 ### From source (development)
 

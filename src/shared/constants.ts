@@ -1,12 +1,12 @@
 import * as os from 'os';
 import * as path from 'path';
 
-export const EXTENSION_ID = 'vscode-debugger-mcp';
+export const EXTENSION_ID = 'debugger-mcp';
 export const MCP_SERVER_NAME = 'vscode-debugger';
 export const MCP_SERVER_VERSION = '0.1.0';
 
 export const PORT_FILE_DIR = os.tmpdir();
-export const PORT_FILE_PREFIX = 'vscode-debugger-mcp';
+export const PORT_FILE_PREFIX = 'debugger-mcp';
 
 export function getPortFilePath(workspaceFolder?: string): string {
   if (workspaceFolder) {

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f0f1a"/>
+      <stop offset="100%" style="stop-color:#1a1a30"/>
+    </linearGradient>
+    <linearGradient id="bug" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6b6b"/>
+      <stop offset="100%" style="stop-color:#ee5a24"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softglow">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background rounded square -->
+  <rect width="256" height="256" rx="48" ry="48" fill="url(#bg)"/>
+
+  <!-- Outer glow behind bug -->
+  <ellipse cx="128" cy="128" rx="60" ry="65" fill="#ee5a24" opacity="0.06" filter="url(#softglow)"/>
+
+  <!-- Left legs -->
+  <g stroke="#ff6b6b" stroke-width="3" stroke-linecap="round" opacity="0.6" filter="url(#glow)">
+    <line x1="42" y1="95" x2="82" y2="108"/>
+    <line x1="38" y1="128" x2="82" y2="128"/>
+    <line x1="42" y1="161" x2="82" y2="148"/>
+  </g>
+  <!-- Right legs -->
+  <g stroke="#ff6b6b" stroke-width="3" stroke-linecap="round" opacity="0.6" filter="url(#glow)">
+    <line x1="214" y1="95" x2="174" y2="108"/>
+    <line x1="218" y1="128" x2="174" y2="128"/>
+    <line x1="214" y1="161" x2="174" y2="148"/>
+  </g>
+
+  <!-- Leg endpoint nodes -->
+  <g fill="#ff6b6b" opacity="0.8">
+    <circle cx="40" cy="94" r="4.5"/>
+    <circle cx="36" cy="128" r="4.5"/>
+    <circle cx="40" cy="162" r="4.5"/>
+    <circle cx="216" cy="94" r="4.5"/>
+    <circle cx="220" cy="128" r="4.5"/>
+    <circle cx="216" cy="162" r="4.5"/>
+  </g>
+
+  <!-- Antennae -->
+  <g stroke="#ff6b6b" stroke-width="3" stroke-linecap="round" opacity="0.6" filter="url(#glow)">
+    <line x1="112" y1="82" x2="88" y2="50"/>
+    <line x1="144" y1="82" x2="168" y2="50"/>
+  </g>
+  <g fill="#ff6b6b" opacity="0.8">
+    <circle cx="86" cy="48" r="5"/>
+    <circle cx="170" cy="48" r="5"/>
+  </g>
+
+  <!-- Bug body (bright, visible) -->
+  <g filter="url(#glow)">
+    <!-- Head -->
+    <ellipse cx="128" cy="86" rx="24" ry="18" fill="url(#bug)"/>
+    <!-- Body -->
+    <ellipse cx="128" cy="140" rx="46" ry="52" fill="url(#bug)"/>
+  </g>
+
+  <!-- Wing division line -->
+  <line x1="128" y1="90" x2="128" y2="186" stroke="#0f0f1a" stroke-width="2.5" opacity="0.4"/>
+
+  <!-- Body segment lines -->
+  <g stroke="#0f0f1a" stroke-width="2" opacity="0.3">
+    <line x1="86" y1="120" x2="170" y2="120"/>
+    <line x1="84" y1="145" x2="172" y2="145"/>
+    <line x1="90" y1="168" x2="166" y2="168"/>
+  </g>
+
+  <!-- Eyes -->
+  <circle cx="118" cy="83" r="6" fill="#0f0f1a" opacity="0.6"/>
+  <circle cx="138" cy="83" r="6" fill="#0f0f1a" opacity="0.6"/>
+  <circle cx="118" cy="82" r="3" fill="#fff" opacity="0.95"/>
+  <circle cx="138" cy="82" r="3" fill="#fff" opacity="0.95"/>
+
+  <!-- Breakpoint dot (center of bug) -->
+  <circle cx="128" cy="140" r="11" fill="#ff2222" opacity="0.7"/>
+  <circle cx="128" cy="140" r="6" fill="#ffffff" opacity="0.85"/>
+
+  <!-- MCP text -->
+  <text x="128" y="226" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-weight="800" font-size="24" fill="#ff6b6b" opacity="0.6" letter-spacing="4">MCP</text>
+</svg>

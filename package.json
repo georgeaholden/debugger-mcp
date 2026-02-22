@@ -1,10 +1,15 @@
 {
-  "name": "vscode-debugger-mcp",
+  "name": "debugger-mcp",
   "displayName": "Debugger MCP",
   "description": "MCP server for AI-agent-controlled debugging via VS Code's Debug Adapter Protocol",
-  "version": "0.2.0",
-  "publisher": "debugger-mcp",
+  "version": "0.2.1",
+  "publisher": "speakeasy",
   "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/reefbarman/debugger-mcp.git"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -19,11 +24,11 @@
   "contributes": {
     "commands": [
       {
-        "command": "vscode-debugger-mcp.showPort",
+        "command": "debugger-mcp.showPort",
         "title": "Debugger MCP: Show Server Port"
       },
       {
-        "command": "vscode-debugger-mcp.refreshClaudeConfig",
+        "command": "debugger-mcp.refreshClaudeConfig",
         "title": "Debugger MCP: Update Claude Config"
       }
     ],

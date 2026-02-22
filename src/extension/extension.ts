@@ -97,7 +97,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // Register command for manual config refresh
   context.subscriptions.push(
-    vscode.commands.registerCommand('vscode-debugger-mcp.refreshClaudeConfig', () => {
+    vscode.commands.registerCommand('debugger-mcp.refreshClaudeConfig', () => {
       refreshClaudeConfig();
       vscode.window.showInformationMessage('Debugger MCP: Claude config updated');
     }),
@@ -114,14 +114,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // Command to show the server port
   context.subscriptions.push(
-    vscode.commands.registerCommand('vscode-debugger-mcp.showPort', () => {
+    vscode.commands.registerCommand('debugger-mcp.showPort', () => {
       vscode.window.showInformationMessage(
         `Debugger MCP running on port ${port}\nMCP endpoint: ${mcpUrl}`,
       );
     }),
   );
 
-  console.log(`[vscode-debugger-mcp] MCP server started on ${mcpUrl}`);
+  console.log(`[debugger-mcp] MCP server started on ${mcpUrl}`);
 }
 
 export function deactivate(): void {

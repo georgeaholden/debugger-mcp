@@ -5,7 +5,7 @@ import * as os from 'os';
 import type { PortFileContent } from '../shared/types.js';
 import type { IDebugClient } from '../shared/client-interface.js';
 
-const PORT_FILE_PREFIX = 'vscode-debugger-mcp';
+const PORT_FILE_PREFIX = 'debugger-mcp';
 
 export class IpcClient implements IDebugClient {
   private port: number | null = null;
