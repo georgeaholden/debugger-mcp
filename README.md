@@ -41,7 +41,7 @@ The extension activates automatically on startup — no manual setup required. I
 ### From source (development)
 
 ```bash
-git clone git@github.com:reefbarman/debugger-mcp.git
+git clone git@github.com:speakeasy-api/debugger-mcp.git
 cd debugger-mcp
 npm install
 npm run compile
