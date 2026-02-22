@@ -2,7 +2,7 @@
   "name": "vscode-debugger-mcp",
   "displayName": "Debugger MCP",
   "description": "MCP server for AI-agent-controlled debugging via VS Code's Debug Adapter Protocol",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "debugger-mcp",
   "license": "MIT",
   "engines": {
@@ -21,8 +21,45 @@
       {
         "command": "vscode-debugger-mcp.showPort",
         "title": "Debugger MCP: Show Server Port"
+      },
+      {
+        "command": "vscode-debugger-mcp.refreshClaudeConfig",
+        "title": "Debugger MCP: Update Claude Config"
       }
-    ]
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "debuggerMcp",
+          "title": "Debugger MCP",
+          "icon": "$(bug)"
+        }
+      ]
+    },
+    "views": {
+      "debuggerMcp": [
+        {
+          "type": "webview",
+          "id": "debuggerMcp.statusView",
+          "name": "Status"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Debugger MCP",
+      "properties": {
+        "debuggerMcp.port": {
+          "type": "number",
+          "default": 45557,
+          "description": "Preferred port for the MCP server. Falls back to a random port if taken."
+        },
+        "debuggerMcp.autoConfigureClaude": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically update ~/.claude.json with the MCP server URL on activation."
+        }
+      }
+    }
   },
   "scripts": {
     "compile": "npm run check-types && node esbuild.js",

@@ -2,24 +2,53 @@ import * as http from 'http';
 import { DebugService } from './debug-service.js';
 import { SessionTracker } from './session-tracker.js';
 import { IPC_ROUTES } from '../shared/constants.js';
+import type { McpServerHost } from './mcp-server-host.js';
 
 export class HttpServer {
   private server: http.Server | undefined;
   private port: number = 0;
+  private mcpServerHost: McpServerHost | undefined;
 
   constructor(
     private debugService: DebugService,
     private sessionTracker: SessionTracker,
     private authToken: string,
+    private preferredPort: number = 0,
   ) {}
 
-  async start(): Promise<number> {
-    return new Promise((resolve, reject) => {
-      this.server = http.createServer((req, res) => {
-        this.handleRequest(req, res);
-      });
+  setMcpServerHost(host: McpServerHost): void {
+    this.mcpServerHost = host;
+  }
 
-      this.server.listen(0, '127.0.0.1', () => {
+  async start(): Promise<number> {
+    this.server = http.createServer((req, res) => {
+      this.handleRequest(req, res);
+    });
+
+    // Try preferred port first, fall back to random
+    if (this.preferredPort > 0) {
+      try {
+        return await this.listen(this.preferredPort);
+      } catch (err: any) {
+        if (err.code === 'EADDRINUSE') {
+          console.log(`[debugger-mcp] Port ${this.preferredPort} in use, falling back to random port`);
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    return this.listen(0);
+  }
+
+  stop(): void {
+    this.server?.close();
+    this.server = undefined;
+  }
+
+  private listen(port: number): Promise<number> {
+    return new Promise((resolve, reject) => {
+      this.server!.listen(port, '127.0.0.1', () => {
         const address = this.server!.address();
         if (typeof address === 'object' && address) {
           this.port = address.port;
@@ -29,20 +58,50 @@ export class HttpServer {
         }
       });
 
-      this.server.on('error', reject);
+      this.server!.once('error', reject);
     });
   }
 
-  stop(): void {
-    this.server?.close();
-    this.server = undefined;
-  }
-
   private async handleRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+    const url = req.url ?? '';
+
+    console.log(`[debugger-mcp] ${req.method} ${url} (content-type: ${req.headers['content-type'] ?? 'none'})`);
+
+    // Route MCP endpoints (no auth — localhost only, MCP protocol handles its own handshake)
+    // Streamable HTTP transport at /mcp (Claude Code "type": "http" uses this)
+    if (url === '/mcp' || url.startsWith('/mcp?')) {
+      if (this.mcpServerHost) {
+        await this.mcpServerHost.handleStreamable(req, res);
+      } else {
+        res.writeHead(503);
+        res.end('MCP server not available');
+      }
+      return;
+    }
+    // SSE transport at /sse (alternative protocol)
+    if (url === '/sse' && req.method === 'GET') {
+      if (this.mcpServerHost) {
+        await this.mcpServerHost.handleSse(req, res);
+      } else {
+        res.writeHead(503);
+        res.end('MCP server not available');
+      }
+      return;
+    }
+    if ((url === '/messages' || url.startsWith('/messages?')) && req.method === 'POST') {
+      if (this.mcpServerHost) {
+        await this.mcpServerHost.handleSseMessage(req, res);
+      } else {
+        res.writeHead(503);
+        res.end('MCP server not available');
+      }
+      return;
+    }
+
+    // All other routes use JSON responses
     res.setHeader('Content-Type', 'application/json');
 
     // Validate auth token (skip for health check)
-    const url = req.url ?? '';
     if (url !== IPC_ROUTES.HEALTH) {
       const authHeader = req.headers['authorization'];
       if (authHeader !== `Bearer ${this.authToken}`) {
@@ -85,7 +144,7 @@ export class HttpServer {
       case IPC_ROUTES.LIST_CONFIGURATIONS:
         return this.debugService.listConfigurations();
 
-      // Execution control — now returns StoppedState
+      // Execution control
       case IPC_ROUTES.CONTINUE:
         return this.debugService.continue(body.sessionId, body.threadId, this.sessionTracker);
       case IPC_ROUTES.PAUSE:

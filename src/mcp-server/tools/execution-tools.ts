@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { IpcClient } from '../ipc-client.js';
+import type { IDebugClient } from '../../shared/client-interface.js';
 import { IPC_ROUTES } from '../../shared/constants.js';
 import type { StoppedState, VariableInfo } from '../../shared/types.js';
 
@@ -58,7 +58,7 @@ const stepSchema = {
   count: z.number().optional().describe('Number of times to repeat the step (e.g., 5 to step over 5 lines). Defaults to 1.'),
 };
 
-export function registerExecutionTools(server: McpServer, ipc: IpcClient): void {
+export function registerExecutionTools(server: McpServer, ipc: IDebugClient): void {
   server.tool(
     'debug_continue',
     'Resume program execution until the next breakpoint or program exit. Returns the stop location and local variables when the debugger pauses again.',

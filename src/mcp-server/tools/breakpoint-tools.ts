@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { IpcClient } from '../ipc-client.js';
+import type { IDebugClient } from '../../shared/client-interface.js';
 import { IPC_ROUTES } from '../../shared/constants.js';
 import type * as T from '../../shared/types.js';
 
-export function registerBreakpointTools(server: McpServer, ipc: IpcClient): void {
+export function registerBreakpointTools(server: McpServer, ipc: IDebugClient): void {
   server.tool(
     'debug_set_breakpoint',
     'Set a breakpoint at a file location. Supports conditional breakpoints, hit count breakpoints, and logpoints.',

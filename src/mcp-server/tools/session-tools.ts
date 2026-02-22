@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { IpcClient } from '../ipc-client.js';
+import type { IDebugClient } from '../../shared/client-interface.js';
 import { IPC_ROUTES } from '../../shared/constants.js';
 import type * as T from '../../shared/types.js';
 
-export function registerSessionTools(server: McpServer, ipc: IpcClient): void {
+export function registerSessionTools(server: McpServer, ipc: IDebugClient): void {
   server.tool(
     'debug_start',
     'Start a new debug session. Provide either the name of a launch.json configuration, or a full inline debug configuration object. Works with any debugger (Node.js, Python, C++, Go, etc.).',

@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { IpcClient } from '../ipc-client.js';
+import type { IDebugClient } from '../../shared/client-interface.js';
 import { IPC_ROUTES } from '../../shared/constants.js';
 import type * as T from '../../shared/types.js';
 
-export function registerInspectionTools(server: McpServer, ipc: IpcClient): void {
+export function registerInspectionTools(server: McpServer, ipc: IDebugClient): void {
   server.tool(
     'debug_get_threads',
     'List all threads in the debug session.',

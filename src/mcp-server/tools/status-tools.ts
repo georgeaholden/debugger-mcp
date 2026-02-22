@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { IpcClient } from '../ipc-client.js';
+import type { IDebugClient } from '../../shared/client-interface.js';
 import { IPC_ROUTES } from '../../shared/constants.js';
 import type * as T from '../../shared/types.js';
 
-export function registerStatusTools(server: McpServer, ipc: IpcClient): void {
+export function registerStatusTools(server: McpServer, ipc: IDebugClient): void {
   server.tool(
     'debug_status',
     'Get the current debugger status: whether a session is active, whether it\'s stopped, and if stopped, the current location and local variables. This is a quick "where am I?" command.',
