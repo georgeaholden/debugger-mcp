@@ -32,6 +32,7 @@ export class DapTracker implements vscode.DebugAdapterTrackerFactory {
   private stopWaiters = new Map<string, StopWaiter[]>();
   private outputBuffers = new Map<string, OutputEntry[]>();
   private exitCodes = new Map<string, number>();
+  private lastStoppedEvents = new Map<string, StoppedEvent>();
 
   createDebugAdapterTracker(session: vscode.DebugSession): vscode.DebugAdapterTracker {
     const sessionId = session.id;
@@ -72,6 +73,7 @@ export class DapTracker implements vscode.DebugAdapterTrackerFactory {
         // Clean up waiters immediately, but keep output buffer for post-session access
         this.stopWaiters.delete(sessionId);
         this.exitCodes.delete(sessionId);
+        this.lastStoppedEvents.delete(sessionId);
         // Keep output buffer for 60 seconds after session ends so final output can be read
         setTimeout(() => {
           this.outputBuffers.delete(sessionId);
@@ -117,6 +119,10 @@ export class DapTracker implements vscode.DebugAdapterTrackerFactory {
     this.outputBuffers.set(sessionId, []);
   }
 
+  getLastStoppedEvent(sessionId: string): StoppedEvent | undefined {
+    return this.lastStoppedEvents.get(sessionId);
+  }
+
   private handleStoppedEvent(sessionId: string, body: any): void {
     const event: StoppedEvent = {
       reason: body.reason,
@@ -124,6 +130,8 @@ export class DapTracker implements vscode.DebugAdapterTrackerFactory {
       allThreadsStopped: body.allThreadsStopped,
       hitBreakpointIds: body.hitBreakpointIds,
     };
+
+    this.lastStoppedEvents.set(sessionId, event);
 
     const waiters = this.stopWaiters.get(sessionId);
     if (waiters && waiters.length > 0) {

@@ -305,7 +305,8 @@ export class DebugService {
 
     // Try to get current state — if we can get a stack trace, we're stopped
     try {
-      const state = await this.gatherStoppedState(session, 'current');
+      const lastStop = this.dapTracker.getLastStoppedEvent(session.id);
+      const state = await this.gatherStoppedState(session, 'current', lastStop?.threadId);
       return { active: true, session: sessionInfo, stopped: true, state };
     } catch {
       // If stack trace fails, the program is likely running
@@ -475,6 +476,7 @@ export class DebugService {
             variablesReference: scope.variablesReference,
           });
           for (const v of varsResponse.variables ?? []) {
+            if (v.name.startsWith('$')) continue;
             locals.push({
               name: v.name,
               value: v.value,

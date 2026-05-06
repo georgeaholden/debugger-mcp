@@ -1,4 +1,14 @@
+# Node / Build
 node_modules/
 dist/
 .vscode-test/
 *.vsix
+
+# Dev
+.claude/*
+
+.vscode/launch.json
+.vscode/settings.json
+.vscode/tasks.json
+
+.env
