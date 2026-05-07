@@ -246,26 +246,46 @@ export class DebugService {
 
   async getVariables(req: T.GetVariablesRequest, tracker: SessionTracker): Promise<T.GetVariablesResponse> {
     const session = this.requireSession(req.sessionId, tracker);
+    const depth = Math.min(req.depth ?? 1, 3);
     try {
-      const response = await session.customRequest('variables', {
-        variablesReference: req.variablesReference,
-        filter: req.filter,
-        start: req.start,
-        count: req.count,
-      });
-      return {
-        variables: (response.variables ?? []).map((v: any) => ({
-          name: v.name,
-          value: v.value,
-          type: v.type,
-          variablesReference: v.variablesReference,
-          namedVariables: v.namedVariables,
-          indexedVariables: v.indexedVariables,
-        })),
-      };
+      const variables = await this.fetchVariables(session, req.variablesReference, depth, req.filter, req.start, req.count);
+      return { variables };
     } catch (err: unknown) {
       throw this.enhanceStaleReferenceError(err, 'variable');
     }
+  }
+
+  private async fetchVariables(
+    session: vscode.DebugSession,
+    variablesReference: number,
+    depth: number,
+    filter?: 'indexed' | 'named',
+    start?: number,
+    count?: number,
+  ): Promise<T.VariableInfo[]> {
+    const response = await session.customRequest('variables', { variablesReference, filter, start, count });
+    const variables: T.VariableInfo[] = (response.variables ?? []).map((v: any) => ({
+      name: v.name,
+      value: v.value,
+      type: v.type,
+      variablesReference: v.variablesReference,
+      namedVariables: v.namedVariables,
+      indexedVariables: v.indexedVariables,
+    }));
+
+    if (depth > 1) {
+      for (const v of variables) {
+        if (v.variablesReference > 0) {
+          try {
+            v.children = await this.fetchVariables(session, v.variablesReference, depth - 1);
+          } catch {
+            // leave children undefined if expansion fails
+          }
+        }
+      }
+    }
+
+    return variables;
   }
 
   async evaluate(req: T.EvaluateRequest, tracker: SessionTracker): Promise<T.EvaluateResponse> {
@@ -477,9 +497,11 @@ export class DebugService {
           });
           for (const v of varsResponse.variables ?? []) {
             if (v.name.startsWith('$')) continue;
+            const limit = v.variablesReference > 0 ? 150 : 500;
+            const value = v.value?.length > limit ? v.value.slice(0, limit) + '…' : v.value;
             locals.push({
               name: v.name,
-              value: v.value,
+              value,
               type: v.type,
               variablesReference: v.variablesReference,
               namedVariables: v.namedVariables,

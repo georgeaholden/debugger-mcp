@@ -4,6 +4,18 @@ import type { IDebugClient } from '../../shared/client-interface.js';
 import { IPC_ROUTES } from '../../shared/constants.js';
 import type * as T from '../../shared/types.js';
 
+function formatVariables(variables: T.VariableInfo[], indent = ''): string {
+  return variables.map(v => {
+    let line = `${indent}${v.name}: ${v.value}`;
+    if (v.type) line += ` (${v.type})`;
+    if (v.variablesReference > 0 && !v.children) line += ` [expandable, ref: ${v.variablesReference}]`;
+    if (v.children && v.children.length > 0) {
+      line += '\n' + formatVariables(v.children, indent + '  ');
+    }
+    return line;
+  }).join('\n');
+}
+
 export function registerInspectionTools(server: McpServer, ipc: IDebugClient): void {
   server.tool(
     'debug_get_threads',
@@ -67,26 +79,21 @@ export function registerInspectionTools(server: McpServer, ipc: IDebugClient): v
 
   server.tool(
     'debug_get_variables',
-    'Get variables within a scope or expand a structured variable. If a variable has variablesReference > 0, you can call this again with that reference to expand it.',
+    'Get variables within a scope or expand a structured variable. If a variable has variablesReference > 0, you can call this again with that reference to expand it. Use depth > 1 to expand nested structures in a single call (max 3).',
     {
       variablesReference: z.number().describe('Variables reference ID (from debug_get_scopes or from a parent variable)'),
       sessionId: z.string().optional().describe('Debug session ID'),
       filter: z.enum(['indexed', 'named']).optional().describe('Filter to only indexed or named variables'),
       start: z.number().optional().describe('Start index for indexed variables (pagination)'),
       count: z.number().optional().describe('Number of indexed variables to return (pagination)'),
+      depth: z.number().min(1).max(3).optional().describe('How many levels of nested variables to expand (default: 1, max: 3)'),
     },
     async (args) => {
       const result = await ipc.request<T.GetVariablesResponse>(IPC_ROUTES.GET_VARIABLES, args);
       if (!result.variables || result.variables.length === 0) {
         return { content: [{ type: 'text' as const, text: 'No variables.' }] };
       }
-      const lines = result.variables.map(v => {
-        let line = `${v.name}: ${v.value}`;
-        if (v.type) line += ` (${v.type})`;
-        if (v.variablesReference > 0) line += ` [expandable, ref: ${v.variablesReference}]`;
-        return line;
-      });
-      return { content: [{ type: 'text' as const, text: `Variables:\n${lines.join('\n')}` }] };
+      return { content: [{ type: 'text' as const, text: `Variables:\n${formatVariables(result.variables)}` }] };
     },
   );
 

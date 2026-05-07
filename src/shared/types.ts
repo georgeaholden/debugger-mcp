@@ -236,6 +236,7 @@ export interface GetVariablesRequest {
   filter?: 'indexed' | 'named';
   start?: number;
   count?: number;
+  depth?: number;
 }
 
 export interface VariableInfo {
@@ -245,6 +246,7 @@ export interface VariableInfo {
   variablesReference: number;
   namedVariables?: number;
   indexedVariables?: number;
+  children?: VariableInfo[];
 }
 
 export interface GetVariablesResponse {
